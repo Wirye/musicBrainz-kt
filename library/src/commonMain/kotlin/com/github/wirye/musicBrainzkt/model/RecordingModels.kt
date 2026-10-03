@@ -9,9 +9,11 @@ data class Recording(
     val score: Int? = null,
     val title: String? = null,
     val length: Long? = null,
-    val video: String? = null,
+    val video: Boolean? = null,
+    val disambiguation: String? = null,
     @SerialName("artist-credit") val artistCredit: List<ArtistCreditObject>? = null,
     @SerialName("artist-credit-id") val artistCreditId: String? = null,
+    @SerialName("first-release-date") val firstReleaseDate: String? = null,
     val releases: List<Release>? = null,
     val aliases: List<MbAlias>? = null,
     val tags: List<MbTag>? = null,
@@ -19,10 +21,27 @@ data class Recording(
 )
 
 @Serializable
+data class ArtistCreditObject(
+    val name: String? = null,
+    val joinphrase: String? = null,
+    val artist: ArtistCredits,
+)
+
+@Serializable
+data class ArtistCredits(
+    val id: String,
+    val name: String? = null,
+    @SerialName("sort-name") val sortName: String? = null,
+)
+
+@Serializable
 data class Release(
     val id: String,
     val title: String? = null,
+    val status: String? = null,
     @SerialName("status-id") val statusId: String? = null,
+    @SerialName("artist-credit") val artistCredit: List<ArtistCreditObject>? = null,
+    @SerialName("artist-credit-id") val artistCreditId: String? = null,
     @SerialName("release-group") val releaseGroup: ReleaseGroupCredits? = null,
     val date: String? = null,
     val country: String? = null,
@@ -32,20 +51,10 @@ data class Release(
 )
 
 @Serializable
-data class MediaObject(
-    val position: Int? = null,
-    val format: String? = null,
-    val tracks: List<TrackCredits>? = null,
-    @SerialName("track-count") val trackCount: Int? = null,
-    @SerialName("track-offset") val trackOffset: Int? = null,
-)
-
-@Serializable
-data class TrackCredits(
+data class ReleaseGroupCredits(
     val id: String,
-    val number: String? = null,
-    val title: String? = null,
-    val length: Long? = null,
+    @SerialName("primary-type") val primaryType: String? = null,
+    @SerialName("secondary-types") val secondaryTypes: List<String>? = null,
 )
 
 @Serializable
@@ -56,28 +65,27 @@ data class ReleaseEvent(
 
 @Serializable
 data class ReleaseEventArea(
-    val id: String,
+    val id: String? = null,
     val name: String? = null,
     @SerialName("sort-name") val sortName: String? = null,
     @SerialName("iso-3166-1-codes") val iso31661Codes: List<String>? = null,
 )
 
 @Serializable
-data class ReleaseGroupCredits(
-    val id: String,
-    @SerialName("primary-type") val primaryType: String? = null,
+data class MediaObject(
+    val position: Int? = null,
+    val format: String? = null,
+    @SerialName("track") val tracks: List<MediaTrack>? = null,
+    @SerialName("track-count") val trackCount: Int? = null,
+    @SerialName("track-offset") val trackOffset: Int? = null,
 )
 
 @Serializable
-data class ArtistCreditObject(
-    val artist: ArtistCredits
-)
-
-@Serializable
-data class ArtistCredits(
-    val id: String,
-    val name: String,
-    @SerialName("sort-name") val sortName: String? = null,
+data class MediaTrack(
+    val id: String? = null,
+    val number: String? = null,
+    val title: String? = null,
+    val length: Long? = null,
 )
 
 @Serializable
