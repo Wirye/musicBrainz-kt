@@ -1,13 +1,13 @@
 package com.github.wirye.musicBrainzkt
 
+import com.github.wirye.musicBrainzkt.api.SearchApi
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 
 class MusicBrainzClient(
-    customHttpClient: HttpClient? = null,
-    tokenProvider: (suspend () -> String)? = null
+    customHttpClient: HttpClient? = null
 ) {
     private val httpClient: HttpClient = customHttpClient ?: HttpClient {
         install(ContentNegotiation) {
@@ -17,4 +17,6 @@ class MusicBrainzClient(
             })
         }
     }
+
+    val search: SearchApi = SearchApi(httpClient)
 }
