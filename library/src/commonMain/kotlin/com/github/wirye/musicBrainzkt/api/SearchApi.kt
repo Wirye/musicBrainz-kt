@@ -16,8 +16,10 @@ import com.github.wirye.musicBrainzkt.model.LabelSearchResponse
 import com.github.wirye.musicBrainzkt.model.Place
 import com.github.wirye.musicBrainzkt.model.PlaceSearchResponse
 import com.github.wirye.musicBrainzkt.model.RecordingsSearchResponse
+import com.github.wirye.musicBrainzkt.model.Release
 import com.github.wirye.musicBrainzkt.model.ReleaseGroup
 import com.github.wirye.musicBrainzkt.model.ReleaseGroupSearchResponse
+import com.github.wirye.musicBrainzkt.model.ReleaseSearchResponse
 import com.github.wirye.musicBrainzkt.model.SearchResult
 import com.github.wirye.musicBrainzkt.model.Series
 import com.github.wirye.musicBrainzkt.model.SeriesSearchResponse
@@ -27,6 +29,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
+import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
 
 class SearchApi(
@@ -51,7 +54,7 @@ class SearchApi(
                 SearchResult(response.count, response.offset, response.areas)
             }
 
-            HttpStatusCode.BadRequest -> throw MusicBrainzException.ValidationErrorException()
+            HttpStatusCode.BadRequest -> throw MusicBrainzException.ValidationErrorException(result.bodyAsText())
             HttpStatusCode.ServiceUnavailable -> throw MusicBrainzException.ServerErrorException(result.status.value)
             else -> throw MusicBrainzException.ServerErrorException(result.status.value)
         }
@@ -76,7 +79,7 @@ class SearchApi(
                 SearchResult(response.count, response.offset, response.artists)
             }
 
-            HttpStatusCode.BadRequest -> throw MusicBrainzException.ValidationErrorException()
+            HttpStatusCode.BadRequest -> throw MusicBrainzException.ValidationErrorException(result.bodyAsText())
             HttpStatusCode.ServiceUnavailable -> throw MusicBrainzException.ServerErrorException(result.status.value)
             else -> throw MusicBrainzException.ServerErrorException(result.status.value)
         }
@@ -101,7 +104,7 @@ class SearchApi(
                 SearchResult(response.count, response.offset, response.releaseGroups)
             }
 
-            HttpStatusCode.BadRequest -> throw MusicBrainzException.ValidationErrorException()
+            HttpStatusCode.BadRequest -> throw MusicBrainzException.ValidationErrorException(result.bodyAsText())
             HttpStatusCode.ServiceUnavailable -> throw MusicBrainzException.ServerErrorException(result.status.value)
             else -> throw MusicBrainzException.ServerErrorException(result.status.value)
         }
@@ -126,7 +129,7 @@ class SearchApi(
                 SearchResult(response.count, response.offset, response.works)
             }
 
-            HttpStatusCode.BadRequest -> throw MusicBrainzException.ValidationErrorException()
+            HttpStatusCode.BadRequest -> throw MusicBrainzException.ValidationErrorException(result.bodyAsText())
             HttpStatusCode.ServiceUnavailable -> throw MusicBrainzException.ServerErrorException(result.status.value)
             else -> throw MusicBrainzException.ServerErrorException(result.status.value)
         }
@@ -151,7 +154,7 @@ class SearchApi(
                 SearchResult(response.count, response.offset, response.labels)
             }
 
-            HttpStatusCode.BadRequest -> throw MusicBrainzException.ValidationErrorException()
+            HttpStatusCode.BadRequest -> throw MusicBrainzException.ValidationErrorException(result.bodyAsText())
             HttpStatusCode.ServiceUnavailable -> throw MusicBrainzException.ServerErrorException(result.status.value)
             else -> throw MusicBrainzException.ServerErrorException(result.status.value)
         }
@@ -176,7 +179,7 @@ class SearchApi(
                 SearchResult(response.count, response.offset, response.places)
             }
 
-            HttpStatusCode.BadRequest -> throw MusicBrainzException.ValidationErrorException()
+            HttpStatusCode.BadRequest -> throw MusicBrainzException.ValidationErrorException(result.bodyAsText())
             HttpStatusCode.ServiceUnavailable -> throw MusicBrainzException.ServerErrorException(result.status.value)
             else -> throw MusicBrainzException.ServerErrorException(result.status.value)
         }
@@ -205,7 +208,7 @@ class SearchApi(
                 SearchResult(response.count, response.offset, response.events)
             }
 
-            HttpStatusCode.BadRequest -> throw MusicBrainzException.ValidationErrorException()
+            HttpStatusCode.BadRequest -> throw MusicBrainzException.ValidationErrorException(result.bodyAsText())
             HttpStatusCode.ServiceUnavailable -> throw MusicBrainzException.ServerErrorException(result.status.value)
             else -> throw MusicBrainzException.ServerErrorException(result.status.value)
         }
@@ -230,7 +233,7 @@ class SearchApi(
                 SearchResult(response.count, response.offset, response.series)
             }
 
-            HttpStatusCode.BadRequest -> throw MusicBrainzException.ValidationErrorException()
+            HttpStatusCode.BadRequest -> throw MusicBrainzException.ValidationErrorException(result.bodyAsText())
             HttpStatusCode.ServiceUnavailable -> throw MusicBrainzException.ServerErrorException(result.status.value)
             else -> throw MusicBrainzException.ServerErrorException(result.status.value)
         }
@@ -255,7 +258,7 @@ class SearchApi(
                 SearchResult(response.count, response.offset, response.instruments)
             }
 
-            HttpStatusCode.BadRequest -> throw MusicBrainzException.ValidationErrorException()
+            HttpStatusCode.BadRequest -> throw MusicBrainzException.ValidationErrorException(result.bodyAsText())
             HttpStatusCode.ServiceUnavailable -> throw MusicBrainzException.ServerErrorException(result.status.value)
             else -> throw MusicBrainzException.ServerErrorException(result.status.value)
         }
@@ -288,7 +291,38 @@ class SearchApi(
                 SearchResult(response.count, response.offset, response.recordings)
             }
 
-            HttpStatusCode.BadRequest -> throw MusicBrainzException.ValidationErrorException()
+            HttpStatusCode.BadRequest -> throw MusicBrainzException.ValidationErrorException(result.bodyAsText())
+            HttpStatusCode.ServiceUnavailable -> throw MusicBrainzException.ServerErrorException(result.status.value)
+            else -> throw MusicBrainzException.ServerErrorException(result.status.value)
+        }
+    }
+
+    suspend fun searchReleases(
+        title: String,
+        artist: String? = null,
+        limit: Int? = null,
+    ): Result<SearchResult<Release>> = runCatching {
+        val query = buildString {
+            append("release:\"${title.escapeLucene()}\"")
+            if (!artist.isNullOrBlank()) {
+                append(" AND artist:\"${artist.escapeLucene()}\"")
+            }
+        }
+
+        val result =
+            httpClient.get("https://musicbrainz.org/ws/2/release") {
+                parameter("query", query)
+                parameter("fmt", "json")
+                limit?.let { parameter("limit", it) }
+            }
+
+        when (result.status) {
+            HttpStatusCode.OK -> {
+                val response = result.body<ReleaseSearchResponse>()
+                SearchResult(response.count, response.offset, response.releases)
+            }
+
+            HttpStatusCode.BadRequest -> throw MusicBrainzException.ValidationErrorException(result.bodyAsText())
             HttpStatusCode.ServiceUnavailable -> throw MusicBrainzException.ServerErrorException(result.status.value)
             else -> throw MusicBrainzException.ServerErrorException(result.status.value)
         }
