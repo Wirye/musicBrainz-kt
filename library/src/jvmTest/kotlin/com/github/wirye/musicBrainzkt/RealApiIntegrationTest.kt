@@ -562,4 +562,160 @@ class RealApiIntegrationTest {
 
         assertTrue(result.isSuccess)
     }
+
+    @Test
+    fun `get releases by recording test`(): Unit = runTest {
+        val result = client.browse.getReleasesByRecording("d9504e13-d5af-465d-aae8-02715c098d6c", offset = 0, limit = 5, include = ReleaseInclude.entries.toSet())
+
+        println(">>> Result isSuccess: ${result.isSuccess}")
+        println(">>> Result: $result")
+        println(">>> Exception type: ${result.exceptionOrNull()?.javaClass?.simpleName}")
+        println(">>> Exception message: ${result.exceptionOrNull()?.message}")
+
+        assertTrue(result.isSuccess)
+    }
+
+    @Test
+    fun `get releases by track test`(): Unit = runTest {
+        val result = client.browse.getReleasesByTrack("d9504e13-d5af-465d-aae8-02715c098d6c", offset = 0, limit = 5, include = ReleaseInclude.entries.toSet())
+
+        println(">>> Result isSuccess: ${result.isSuccess}")
+        println(">>> Result: $result")
+        println(">>> Exception type: ${result.exceptionOrNull()?.javaClass?.simpleName}")
+        println(">>> Exception message: ${result.exceptionOrNull()?.message}")
+
+        assertTrue(result.isSuccess)
+    }
+
+    @Test
+    fun `get releases by track artist test`(): Unit = runTest {
+        val result = client.browse.getReleasesByTrackArtist("cad9e169-893d-4432-a23f-3aa16beb9f0e", offset = 0, limit = 5, include = ReleaseInclude.entries.toSet())
+
+        println(">>> Result isSuccess: ${result.isSuccess}")
+        println(">>> Result: $result")
+        println(">>> Exception type: ${result.exceptionOrNull()?.javaClass?.simpleName}")
+        println(">>> Exception message: ${result.exceptionOrNull()?.message}")
+
+        assertTrue(result.isSuccess)
+    }
+
+    @Test
+    fun `get release groups by release test`(): Unit = runTest {
+        val result = client.browse.getReleaseGroupsByRelease("93d67f7b-0cc9-4c96-9bf5-5e1567870d3f", offset = 0, limit = 5, include = ReleaseGroupInclude.entries.toSet())
+
+        println(">>> Result isSuccess: ${result.isSuccess}")
+        println(">>> Result: $result")
+        println(">>> Exception type: ${result.exceptionOrNull()?.javaClass?.simpleName}")
+        println(">>> Exception message: ${result.exceptionOrNull()?.message}")
+
+        assertTrue(result.isSuccess)
+    }
+
+    @Test
+    fun `get recordings by release test`(): Unit = runTest {
+        val result = client.browse.getRecordingsByRelease("93d67f7b-0cc9-4c96-9bf5-5e1567870d3f", offset = 0, limit = 5, include = RecordingInclude.entries.toSet())
+
+        println(">>> Result isSuccess: ${result.isSuccess}")
+        println(">>> Result: $result")
+        println(">>> Exception type: ${result.exceptionOrNull()?.javaClass?.simpleName}")
+        println(">>> Exception message: ${result.exceptionOrNull()?.message}")
+
+        assertTrue(result.isSuccess)
+    }
+
+    @Test
+    fun `get recordings by work test`(): Unit = runTest {
+        val result = client.browse.getRecordingsByWork("ca37f64d-7fd7-4aee-9257-7ba739353498", offset = 0, limit = 5, include = RecordingInclude.entries.toSet())
+
+        println(">>> Result isSuccess: ${result.isSuccess}")
+        println(">>> Result: $result")
+        println(">>> Exception type: ${result.exceptionOrNull()?.javaClass?.simpleName}")
+        println(">>> Exception message: ${result.exceptionOrNull()?.message}")
+
+        assertTrue(result.isSuccess)
+    }
+
+    @Test
+    fun `get artists by recording test`(): Unit = runTest {
+        val result = client.browse.getArtistsByRecording("d9504e13-d5af-465d-aae8-02715c098d6c", offset = 0, limit = 5, include = ArtistInclude.entries.toSet())
+
+        println(">>> Result isSuccess: ${result.isSuccess}")
+        println(">>> Result: $result")
+        println(">>> Exception type: ${result.exceptionOrNull()?.javaClass?.simpleName}")
+        println(">>> Exception message: ${result.exceptionOrNull()?.message}")
+
+        assertTrue(result.isSuccess)
+    }
+
+    @Test
+    fun `get artists by release test`(): Unit = runTest {
+        val result = client.browse.getArtistsByRelease("93d67f7b-0cc9-4c96-9bf5-5e1567870d3f", offset = 0, limit = 5, include = ArtistInclude.entries.toSet())
+
+        println(">>> Result isSuccess: ${result.isSuccess}")
+        println(">>> Result: $result")
+        println(">>> Exception type: ${result.exceptionOrNull()?.javaClass?.simpleName}")
+        println(">>> Exception message: ${result.exceptionOrNull()?.message}")
+
+        assertTrue(result.isSuccess)
+    }
+
+    @Test
+    fun `get artists by release-group test`(): Unit = runTest {
+        val result = client.browse.getArtistsByReleaseGroup("cbd45f37-9560-3d16-851b-a0c293aecb7c", offset = 0, limit = 5, include = ArtistInclude.entries.toSet())
+
+        println(">>> Result isSuccess: ${result.isSuccess}")
+        println(">>> Result: $result")
+        println(">>> Exception type: ${result.exceptionOrNull()?.javaClass?.simpleName}")
+        println(">>> Exception message: ${result.exceptionOrNull()?.message}")
+
+        assertTrue(result.isSuccess)
+    }
+
+    @Test
+    fun `get artists by work test`(): Unit = runTest {
+        val result = client.browse.getArtistsByWork("ca37f64d-7fd7-4aee-9257-7ba739353498", offset = 0, limit = 5, include = ArtistInclude.entries.toSet())
+
+        println(">>> Result isSuccess: ${result.isSuccess}")
+        println(">>> Result: $result")
+        println(">>> Exception type: ${result.exceptionOrNull()?.javaClass?.simpleName}")
+        println(">>> Exception message: ${result.exceptionOrNull()?.message}")
+
+        assertTrue(result.isSuccess)
+    }
+
+    @Test
+    fun `get labels by release test`(): Unit = runTest {
+        val result = client.browse.getLabelsByRelease("93d67f7b-0cc9-4c96-9bf5-5e1567870d3f", offset = 0, limit = 5, include = LabelInclude.entries.toSet())
+
+        println(">>> Result isSuccess: ${result.isSuccess}")
+        println(">>> Result: $result")
+        println(">>> Exception type: ${result.exceptionOrNull()?.javaClass?.simpleName}")
+        println(">>> Exception message: ${result.exceptionOrNull()?.message}")
+
+        assertTrue(result.isSuccess)
+    }
+
+    @Test
+    fun `get events by area test`(): Unit = runTest {
+        val result = client.browse.getEventsByArea("51d34c28-61bf-3d21-849f-7492672a9d44", offset = 0, limit = 5, include = EventInclude.entries.toSet())
+
+        println(">>> Result isSuccess: ${result.isSuccess}")
+        println(">>> Result: $result")
+        println(">>> Exception type: ${result.exceptionOrNull()?.javaClass?.simpleName}")
+        println(">>> Exception message: ${result.exceptionOrNull()?.message}")
+
+        assertTrue(result.isSuccess)
+    }
+
+    @Test
+    fun `get events by event test`(): Unit = runTest {
+        val result = client.browse.getEventsByEvent("f6ede675-887d-41a8-9468-2af872f67ecf", offset = 0, limit = 5, include = EventInclude.entries.toSet())
+
+        println(">>> Result isSuccess: ${result.isSuccess}")
+        println(">>> Result: $result")
+        println(">>> Exception type: ${result.exceptionOrNull()?.javaClass?.simpleName}")
+        println(">>> Exception message: ${result.exceptionOrNull()?.message}")
+
+        assertTrue(result.isSuccess)
+    }
 }

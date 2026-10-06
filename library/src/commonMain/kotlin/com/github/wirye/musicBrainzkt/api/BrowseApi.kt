@@ -433,4 +433,499 @@ class BrowseApi(
             else -> throw MusicBrainzException.ServerErrorException(result.status.value)
         }
     }
+
+    suspend fun getReleasesByRecording(
+        recordingMbid: String,
+        include: Set<ReleaseInclude> = emptySet(),
+        /** Фильтр по типу группы: "album", "ep", "album|ep" */
+        type: String? = null,
+        /** Фильтр по статусу: "official", "promotion", "bootleg" */
+        status: String? = null,
+        /** 1..100, по умолчанию на сервере 25 */
+        limit: Int? = null,
+        offset: Int? = null,
+    ): Result<SearchResult<Release>> = runCatching {
+        require(limit == null || limit in 1..100) { "limit должен быть от 1 до 100" }
+        require(offset == null || offset >= 0) { "offset не может быть отрицательным" }
+        require(ReleaseInclude.ISRCS !in include || ReleaseInclude.RECORDINGS in include) {
+            "ISRCS работает только вместе с RECORDINGS"
+        }
+
+        val include = include.filter { it != ReleaseInclude.COLLECTIONS }
+
+        MusicBrainzRateLimiter.acquire()
+
+        val inc = include.joinToString(" ") { it.value }
+
+        val result =
+            httpClient.get("https://musicbrainz.org/ws/2/release") {
+                parameter("fmt", "json")
+                parameter("recording", recordingMbid)
+                if (inc.isNotEmpty()) parameter("inc", inc)
+                type?.let { parameter("type", it) }
+                status?.let { parameter("status", it) }
+                limit?.let { parameter("limit", it) }
+                offset?.let { parameter("offset", it) }
+            }
+
+        when (result.status) {
+            HttpStatusCode.OK -> {
+                result.body<ReleaseBrowseResponse>().toSearchResult()
+            }
+
+            HttpStatusCode.NotFound -> throw MusicBrainzException.NotFoundException()
+            HttpStatusCode.BadRequest -> throw MusicBrainzException.ValidationErrorException(result.bodyAsText())
+            else -> throw MusicBrainzException.ServerErrorException(result.status.value)
+        }
+    }
+
+    suspend fun getReleasesByTrack(
+        trackMbid: String,
+        include: Set<ReleaseInclude> = emptySet(),
+        /** Фильтр по типу группы: "album", "ep", "album|ep" */
+        type: String? = null,
+        /** Фильтр по статусу: "official", "promotion", "bootleg" */
+        status: String? = null,
+        /** 1..100, по умолчанию на сервере 25 */
+        limit: Int? = null,
+        offset: Int? = null,
+    ): Result<SearchResult<Release>> = runCatching {
+        require(limit == null || limit in 1..100) { "limit должен быть от 1 до 100" }
+        require(offset == null || offset >= 0) { "offset не может быть отрицательным" }
+        require(ReleaseInclude.ISRCS !in include || ReleaseInclude.RECORDINGS in include) {
+            "ISRCS работает только вместе с RECORDINGS"
+        }
+
+        val include = include.filter { it != ReleaseInclude.COLLECTIONS }
+
+        MusicBrainzRateLimiter.acquire()
+
+        val inc = include.joinToString(" ") { it.value }
+
+        val result =
+            httpClient.get("https://musicbrainz.org/ws/2/release") {
+                parameter("fmt", "json")
+                parameter("track", trackMbid)
+                if (inc.isNotEmpty()) parameter("inc", inc)
+                type?.let { parameter("type", it) }
+                status?.let { parameter("status", it) }
+                limit?.let { parameter("limit", it) }
+                offset?.let { parameter("offset", it) }
+            }
+
+        when (result.status) {
+            HttpStatusCode.OK -> {
+                result.body<ReleaseBrowseResponse>().toSearchResult()
+            }
+
+            HttpStatusCode.NotFound -> throw MusicBrainzException.NotFoundException()
+            HttpStatusCode.BadRequest -> throw MusicBrainzException.ValidationErrorException(result.bodyAsText())
+            else -> throw MusicBrainzException.ServerErrorException(result.status.value)
+        }
+    }
+
+    suspend fun getReleasesByTrackArtist(
+        artistMbid: String,
+        include: Set<ReleaseInclude> = emptySet(),
+        /** Фильтр по типу группы: "album", "ep", "album|ep" */
+        type: String? = null,
+        /** Фильтр по статусу: "official", "promotion", "bootleg" */
+        status: String? = null,
+        /** 1..100, по умолчанию на сервере 25 */
+        limit: Int? = null,
+        offset: Int? = null,
+    ): Result<SearchResult<Release>> = runCatching {
+        require(limit == null || limit in 1..100) { "limit должен быть от 1 до 100" }
+        require(offset == null || offset >= 0) { "offset не может быть отрицательным" }
+        require(ReleaseInclude.ISRCS !in include || ReleaseInclude.RECORDINGS in include) {
+            "ISRCS работает только вместе с RECORDINGS"
+        }
+
+        val include = include.filter { it != ReleaseInclude.COLLECTIONS }
+
+        MusicBrainzRateLimiter.acquire()
+
+        val inc = include.joinToString(" ") { it.value }
+
+        val result =
+            httpClient.get("https://musicbrainz.org/ws/2/release") {
+                parameter("fmt", "json")
+                parameter("track_artist", artistMbid)
+                if (inc.isNotEmpty()) parameter("inc", inc)
+                type?.let { parameter("type", it) }
+                status?.let { parameter("status", it) }
+                limit?.let { parameter("limit", it) }
+                offset?.let { parameter("offset", it) }
+            }
+
+        when (result.status) {
+            HttpStatusCode.OK -> {
+                result.body<ReleaseBrowseResponse>().toSearchResult()
+            }
+
+            HttpStatusCode.NotFound -> throw MusicBrainzException.NotFoundException()
+            HttpStatusCode.BadRequest -> throw MusicBrainzException.ValidationErrorException(result.bodyAsText())
+            else -> throw MusicBrainzException.ServerErrorException(result.status.value)
+        }
+    }
+
+    suspend fun getReleaseGroupsByRelease(
+        releaseMbid: String,
+        include: Set<ReleaseGroupInclude> = emptySet(),
+        /** Фильтр по типу группы: "album", "ep", "album|ep" */
+        type: String? = null,
+        /** 1..100, по умолчанию на сервере 25 */
+        limit: Int? = null,
+        offset: Int? = null,
+    ): Result<SearchResult<ReleaseGroup>> = runCatching {
+        require(limit == null || limit in 1..100) { "limit должен быть от 1 до 100" }
+        require(offset == null || offset >= 0) { "offset не может быть отрицательным" }
+
+        val include = include.filter { it != ReleaseGroupInclude.RELEASES && it != ReleaseGroupInclude.MEDIA && it != ReleaseGroupInclude.DISC_IDS }
+
+        MusicBrainzRateLimiter.acquire()
+
+        val inc = include.joinToString(" ") { it.value }
+
+        val result =
+            httpClient.get("https://musicbrainz.org/ws/2/release-group") {
+                parameter("fmt", "json")
+                parameter("release", releaseMbid)
+                if (inc.isNotEmpty()) parameter("inc", inc)
+                type?.let { parameter("type", it) }
+                limit?.let { parameter("limit", it) }
+                offset?.let { parameter("offset", it) }
+            }
+
+        when (result.status) {
+            HttpStatusCode.OK -> {
+                result.body<ReleaseGroupBrowseResponse>().toSearchResult()
+            }
+
+            HttpStatusCode.NotFound -> throw MusicBrainzException.NotFoundException()
+            HttpStatusCode.BadRequest -> throw MusicBrainzException.ValidationErrorException(result.bodyAsText())
+            else -> throw MusicBrainzException.ServerErrorException(result.status.value)
+        }
+    }
+
+    suspend fun getRecordingsByRelease(
+        releaseMbid: String,
+        include: Set<RecordingInclude> = emptySet(),
+        /** 1..100, по умолчанию на сервере 25 */
+        limit: Int? = null,
+        offset: Int? = null,
+    ): Result<SearchResult<Recording>> = runCatching {
+        require(limit == null || limit in 1..100) { "limit должен быть от 1 до 100" }
+        require(offset == null || offset >= 0) { "offset не может быть отрицательным" }
+
+        val include = include.filter { it != RecordingInclude.RELEASES && it != RecordingInclude.RELEASE_GROUPS && it != RecordingInclude.MEDIA && it != RecordingInclude.DISC_IDS }
+
+        MusicBrainzRateLimiter.acquire()
+
+        val inc = include.joinToString(" ") { it.value }
+
+        val result =
+            httpClient.get("https://musicbrainz.org/ws/2/recording") {
+                parameter("fmt", "json")
+                parameter("release", releaseMbid)
+                if (inc.isNotEmpty()) parameter("inc", inc)
+                limit?.let { parameter("limit", it) }
+                offset?.let { parameter("offset", it) }
+            }
+
+        when (result.status) {
+            HttpStatusCode.OK -> {
+                result.body<RecordingBrowseResponse>().toSearchResult()
+            }
+
+            HttpStatusCode.NotFound -> throw MusicBrainzException.NotFoundException()
+            HttpStatusCode.BadRequest -> throw MusicBrainzException.ValidationErrorException(result.bodyAsText())
+            else -> throw MusicBrainzException.ServerErrorException(result.status.value)
+        }
+    }
+
+    suspend fun getRecordingsByWork(
+        workMbid: String,
+        include: Set<RecordingInclude> = emptySet(),
+        /** 1..100, по умолчанию на сервере 25 */
+        limit: Int? = null,
+        offset: Int? = null,
+    ): Result<SearchResult<Recording>> = runCatching {
+        require(limit == null || limit in 1..100) { "limit должен быть от 1 до 100" }
+        require(offset == null || offset >= 0) { "offset не может быть отрицательным" }
+
+        val include = include.filter { it != RecordingInclude.RELEASES && it != RecordingInclude.RELEASE_GROUPS && it != RecordingInclude.MEDIA && it != RecordingInclude.DISC_IDS }
+
+        MusicBrainzRateLimiter.acquire()
+
+        val inc = include.joinToString(" ") { it.value }
+
+        val result =
+            httpClient.get("https://musicbrainz.org/ws/2/recording") {
+                parameter("fmt", "json")
+                parameter("work", workMbid)
+                if (inc.isNotEmpty()) parameter("inc", inc)
+                limit?.let { parameter("limit", it) }
+                offset?.let { parameter("offset", it) }
+            }
+
+        when (result.status) {
+            HttpStatusCode.OK -> {
+                result.body<RecordingBrowseResponse>().toSearchResult()
+            }
+
+            HttpStatusCode.NotFound -> throw MusicBrainzException.NotFoundException()
+            HttpStatusCode.BadRequest -> throw MusicBrainzException.ValidationErrorException(result.bodyAsText())
+            else -> throw MusicBrainzException.ServerErrorException(result.status.value)
+        }
+    }
+
+    suspend fun getArtistsByRecording(
+        recordingMbid: String,
+        include: Set<ArtistInclude> = emptySet(),
+        /** 1..100, по умолчанию на сервере 25 */
+        limit: Int? = null,
+        offset: Int? = null,
+    ): Result<SearchResult<Artist>> = runCatching {
+        require(limit == null || limit in 1..100) { "limit должен быть от 1 до 100" }
+        require(offset == null || offset >= 0) { "offset не может быть отрицательным" }
+
+        val include = include.filter { it != ArtistInclude.RECORDINGS && it != ArtistInclude.RELEASES && it != ArtistInclude.RELEASE_GROUPS && it != ArtistInclude.WORKS && it != ArtistInclude.MEDIA && it != ArtistInclude.DISC_IDS && it != ArtistInclude.ISRCS && it != ArtistInclude.ARTIST_CREDITS && it != ArtistInclude.VARIOUS_ARTISTS }
+
+        MusicBrainzRateLimiter.acquire()
+
+        val inc = include.joinToString(" ") { it.value }
+
+        val result =
+            httpClient.get("https://musicbrainz.org/ws/2/artist") {
+                parameter("fmt", "json")
+                parameter("recording", recordingMbid)
+                if (inc.isNotEmpty()) parameter("inc", inc)
+                limit?.let { parameter("limit", it) }
+                offset?.let { parameter("offset", it) }
+            }
+
+        when (result.status) {
+            HttpStatusCode.OK -> {
+                result.body<ArtistBrowseResponse>().toSearchResult()
+            }
+
+            HttpStatusCode.NotFound -> throw MusicBrainzException.NotFoundException()
+            HttpStatusCode.BadRequest -> throw MusicBrainzException.ValidationErrorException(result.bodyAsText())
+            else -> throw MusicBrainzException.ServerErrorException(result.status.value)
+        }
+    }
+
+    suspend fun getArtistsByRelease(
+        releaseMbid: String,
+        include: Set<ArtistInclude> = emptySet(),
+        /** 1..100, по умолчанию на сервере 25 */
+        limit: Int? = null,
+        offset: Int? = null,
+    ): Result<SearchResult<Artist>> = runCatching {
+        require(limit == null || limit in 1..100) { "limit должен быть от 1 до 100" }
+        require(offset == null || offset >= 0) { "offset не может быть отрицательным" }
+
+        val include = include.filter { it != ArtistInclude.RECORDINGS && it != ArtistInclude.RELEASES && it != ArtistInclude.RELEASE_GROUPS && it != ArtistInclude.WORKS && it != ArtistInclude.MEDIA && it != ArtistInclude.DISC_IDS && it != ArtistInclude.ISRCS && it != ArtistInclude.ARTIST_CREDITS && it != ArtistInclude.VARIOUS_ARTISTS }
+
+        MusicBrainzRateLimiter.acquire()
+
+        val inc = include.joinToString(" ") { it.value }
+
+        val result =
+            httpClient.get("https://musicbrainz.org/ws/2/artist") {
+                parameter("fmt", "json")
+                parameter("release", releaseMbid)
+                if (inc.isNotEmpty()) parameter("inc", inc)
+                limit?.let { parameter("limit", it) }
+                offset?.let { parameter("offset", it) }
+            }
+
+        when (result.status) {
+            HttpStatusCode.OK -> {
+                result.body<ArtistBrowseResponse>().toSearchResult()
+            }
+
+            HttpStatusCode.NotFound -> throw MusicBrainzException.NotFoundException()
+            HttpStatusCode.BadRequest -> throw MusicBrainzException.ValidationErrorException(result.bodyAsText())
+            else -> throw MusicBrainzException.ServerErrorException(result.status.value)
+        }
+    }
+
+    suspend fun getArtistsByReleaseGroup(
+        releaseGroupMbid: String,
+        include: Set<ArtistInclude> = emptySet(),
+        /** 1..100, по умолчанию на сервере 25 */
+        limit: Int? = null,
+        offset: Int? = null,
+    ): Result<SearchResult<Artist>> = runCatching {
+        require(limit == null || limit in 1..100) { "limit должен быть от 1 до 100" }
+        require(offset == null || offset >= 0) { "offset не может быть отрицательным" }
+
+        val include = include.filter { it != ArtistInclude.RECORDINGS && it != ArtistInclude.RELEASES && it != ArtistInclude.RELEASE_GROUPS && it != ArtistInclude.WORKS && it != ArtistInclude.MEDIA && it != ArtistInclude.DISC_IDS && it != ArtistInclude.ISRCS && it != ArtistInclude.ARTIST_CREDITS && it != ArtistInclude.VARIOUS_ARTISTS }
+
+        MusicBrainzRateLimiter.acquire()
+
+        val inc = include.joinToString(" ") { it.value }
+
+        val result =
+            httpClient.get("https://musicbrainz.org/ws/2/artist") {
+                parameter("fmt", "json")
+                parameter("release-group", releaseGroupMbid)
+                if (inc.isNotEmpty()) parameter("inc", inc)
+                limit?.let { parameter("limit", it) }
+                offset?.let { parameter("offset", it) }
+            }
+
+        when (result.status) {
+            HttpStatusCode.OK -> {
+                result.body<ArtistBrowseResponse>().toSearchResult()
+            }
+
+            HttpStatusCode.NotFound -> throw MusicBrainzException.NotFoundException()
+            HttpStatusCode.BadRequest -> throw MusicBrainzException.ValidationErrorException(result.bodyAsText())
+            else -> throw MusicBrainzException.ServerErrorException(result.status.value)
+        }
+    }
+
+    suspend fun getArtistsByWork(
+        workMbid: String,
+        include: Set<ArtistInclude> = emptySet(),
+        /** 1..100, по умолчанию на сервере 25 */
+        limit: Int? = null,
+        offset: Int? = null,
+    ): Result<SearchResult<Artist>> = runCatching {
+        require(limit == null || limit in 1..100) { "limit должен быть от 1 до 100" }
+        require(offset == null || offset >= 0) { "offset не может быть отрицательным" }
+
+        val include = include.filter { it != ArtistInclude.RECORDINGS && it != ArtistInclude.RELEASES && it != ArtistInclude.RELEASE_GROUPS && it != ArtistInclude.WORKS && it != ArtistInclude.MEDIA && it != ArtistInclude.DISC_IDS && it != ArtistInclude.ISRCS && it != ArtistInclude.ARTIST_CREDITS && it != ArtistInclude.VARIOUS_ARTISTS }
+
+        MusicBrainzRateLimiter.acquire()
+
+        val inc = include.joinToString(" ") { it.value }
+
+        val result =
+            httpClient.get("https://musicbrainz.org/ws/2/artist") {
+                parameter("fmt", "json")
+                parameter("work", workMbid)
+                if (inc.isNotEmpty()) parameter("inc", inc)
+                limit?.let { parameter("limit", it) }
+                offset?.let { parameter("offset", it) }
+            }
+
+        when (result.status) {
+            HttpStatusCode.OK -> {
+                result.body<ArtistBrowseResponse>().toSearchResult()
+            }
+
+            HttpStatusCode.NotFound -> throw MusicBrainzException.NotFoundException()
+            HttpStatusCode.BadRequest -> throw MusicBrainzException.ValidationErrorException(result.bodyAsText())
+            else -> throw MusicBrainzException.ServerErrorException(result.status.value)
+        }
+    }
+
+    suspend fun getLabelsByRelease(
+        releaseMbid: String,
+        include: Set<LabelInclude> = emptySet(),
+        /** 1..100, по умолчанию на сервере 25 */
+        limit: Int? = null,
+        offset: Int? = null,
+    ): Result<SearchResult<Label>> = runCatching {
+        require(limit == null || limit in 1..100) { "limit должен быть от 1 до 100" }
+        require(offset == null || offset >= 0) { "offset не может быть отрицательным" }
+
+        val include =
+            include.filter { it != LabelInclude.RELEASES && it != LabelInclude.ARTIST_CREDITS && it != LabelInclude.MEDIA && it != LabelInclude.DISC_IDS }
+
+        MusicBrainzRateLimiter.acquire()
+
+        val inc = include.joinToString(" ") { it.value }
+
+        val result =
+            httpClient.get("https://musicbrainz.org/ws/2/label") {
+                parameter("fmt", "json")
+                parameter("release", releaseMbid)
+                if (inc.isNotEmpty()) parameter("inc", inc)
+                limit?.let { parameter("limit", it) }
+                offset?.let { parameter("offset", it) }
+            }
+
+        when (result.status) {
+            HttpStatusCode.OK -> {
+                result.body<LabelBrowseResponse>().toSearchResult()
+            }
+
+            HttpStatusCode.NotFound -> throw MusicBrainzException.NotFoundException()
+            HttpStatusCode.BadRequest -> throw MusicBrainzException.ValidationErrorException(result.bodyAsText())
+            else -> throw MusicBrainzException.ServerErrorException(result.status.value)
+        }
+    }
+
+    suspend fun getEventsByArea(
+        areaMbid: String,
+        include: Set<EventInclude> = emptySet(),
+        /** 1..100, по умолчанию на сервере 25 */
+        limit: Int? = null,
+        offset: Int? = null,
+    ): Result<SearchResult<Event>> = runCatching {
+        require(limit == null || limit in 1..100) { "limit должен быть от 1 до 100" }
+        require(offset == null || offset >= 0) { "offset не может быть отрицательным" }
+
+        MusicBrainzRateLimiter.acquire()
+
+        val inc = include.joinToString(" ") { it.value }
+
+        val result =
+            httpClient.get("https://musicbrainz.org/ws/2/event") {
+                parameter("fmt", "json")
+                parameter("area", areaMbid)
+                if (inc.isNotEmpty()) parameter("inc", inc)
+                limit?.let { parameter("limit", it) }
+                offset?.let { parameter("offset", it) }
+            }
+
+        when (result.status) {
+            HttpStatusCode.OK -> {
+                result.body<EventBrowseResponse>().toSearchResult()
+            }
+
+            HttpStatusCode.NotFound -> throw MusicBrainzException.NotFoundException()
+            HttpStatusCode.BadRequest -> throw MusicBrainzException.ValidationErrorException(result.bodyAsText())
+            else -> throw MusicBrainzException.ServerErrorException(result.status.value)
+        }
+    }
+
+    suspend fun getEventsByEvent(
+        eventMbid: String,
+        include: Set<EventInclude> = emptySet(),
+        /** 1..100, по умолчанию на сервере 25 */
+        limit: Int? = null,
+        offset: Int? = null,
+    ): Result<SearchResult<Event>> = runCatching {
+        require(limit == null || limit in 1..100) { "limit должен быть от 1 до 100" }
+        require(offset == null || offset >= 0) { "offset не может быть отрицательным" }
+
+        MusicBrainzRateLimiter.acquire()
+
+        val inc = include.joinToString(" ") { it.value }
+
+        val result =
+            httpClient.get("https://musicbrainz.org/ws/2/event") {
+                parameter("fmt", "json")
+                parameter("event", eventMbid)
+                if (inc.isNotEmpty()) parameter("inc", inc)
+                limit?.let { parameter("limit", it) }
+                offset?.let { parameter("offset", it) }
+            }
+
+        when (result.status) {
+            HttpStatusCode.OK -> {
+                result.body<EventBrowseResponse>().toSearchResult()
+            }
+
+            HttpStatusCode.NotFound -> throw MusicBrainzException.NotFoundException()
+            HttpStatusCode.BadRequest -> throw MusicBrainzException.ValidationErrorException(result.bodyAsText())
+            else -> throw MusicBrainzException.ServerErrorException(result.status.value)
+        }
+    }
 }
