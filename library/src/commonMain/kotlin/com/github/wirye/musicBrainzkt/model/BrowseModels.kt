@@ -13,6 +13,15 @@ internal data class ReleaseBrowseResponse(
 }
 
 @Serializable
+internal data class ReleaseGroupBrowseResponse(
+    @SerialName("release-group-count") override val count: Int,
+    @SerialName("release-group-offset") override val offset: Int,
+    @SerialName("release-groups") val releaseGroups: List<ReleaseGroup> = emptyList(),
+) : SearchResponse<ReleaseGroup> {
+    override val items: List<ReleaseGroup> get() = releaseGroups
+}
+
+@Serializable
 internal data class ArtistBrowseResponse(
     @SerialName("artist-count") override val count: Int,
     @SerialName("artist-offset") override val offset: Int,
@@ -22,12 +31,12 @@ internal data class ArtistBrowseResponse(
 }
 
 @Serializable
-internal data class ReleaseGroupBrowseResponse(
-    @SerialName("release-group-count") override val count: Int,
-    @SerialName("release-group-offset") override val offset: Int,
-    @SerialName("release-groups") val releaseGroups: List<ReleaseGroup> = emptyList(),
-) : SearchResponse<ReleaseGroup> {
-    override val items: List<ReleaseGroup> get() = releaseGroups
+internal data class RecordingBrowseResponse(
+    @SerialName("recording-count") override val count: Int,
+    @SerialName("recording-offset") override val offset: Int,
+    val recordings: List<Recording> = emptyList(),
+) : SearchResponse<Recording> {
+    override val items: List<Recording> get() = recordings
 }
 
 @Serializable
@@ -64,13 +73,4 @@ internal data class EventBrowseResponse(
     val events: List<Event> = emptyList(),
 ) : SearchResponse<Event> {
     override val items: List<Event> get() = events
-}
-
-@Serializable
-internal data class RecordingBrowseResponse(
-    @SerialName("recording-count") override val count: Int,
-    @SerialName("recording-offset") override val offset: Int,
-    val instruments: List<Recording> = emptyList(),
-) : SearchResponse<Recording> {
-    override val items: List<Recording> get() = instruments
 }
