@@ -1,4 +1,6 @@
 jdk:
   - openjdk21
+before_install:
+  - gradle wrapper
 install:
   - ./gradlew :library:publishToMavenLocal --stacktrace -Pgroup=$GROUP -Pversion=$VERSION
