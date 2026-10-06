@@ -65,6 +65,7 @@ mavenPublishing {
 
 //  signAllPublications()
 
+
     coordinates(group.toString(), "musicBrainz-kt", version.toString())
 
     pom {
