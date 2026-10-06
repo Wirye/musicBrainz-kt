@@ -17,7 +17,7 @@ kotlin {
     jvm()
 
     androidLibrary {
-        namespace = "com.github.wirye.musicBrainzkt"
+        namespace = "com.github.wirye.anilibriakt"
         compileSdk = 35
         minSdk = 24
 
@@ -91,15 +91,5 @@ mavenPublishing {
             connection = "scm:git:git://github.com/Wirye/musicBrainz-kt.git"
             developerConnection = "scm:git:ssh://github.com/Wirye/musicBrainz-kt.git"
         }
-    }
-}
-
-buildscript {
-    repositories {
-        mavenCentral()
-        google()
-    }
-    dependencies {
-        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.0.21")
     }
 }

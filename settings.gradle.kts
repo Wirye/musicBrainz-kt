@@ -6,7 +6,7 @@ pluginManagement {
     }
 
     plugins {
-        kotlin("multiplatform") version "2.0.21"
+        kotlin("jvm") version "2.0.21"
         kotlin("plugin.serialization") version "2.0.21"
         id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
     }
