@@ -17,7 +17,7 @@ kotlin {
     jvm()
 
     androidLibrary {
-        namespace = "com.github.wirye.musicbrainzkt"
+        namespace = "com.github.wirye.musicbrainzzkt"
         compileSdk = 35
         minSdk = 24
 
@@ -64,7 +64,6 @@ mavenPublishing {
     publishToMavenCentral()
 
 //  signAllPublications()
-
 
     coordinates(group.toString(), "musicBrainz-kt", version.toString())
 
