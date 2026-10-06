@@ -1,4 +1,4 @@
 jdk:
   - openjdk21
 install:
-  - ./gradlew :library:publishToMavenLocal -Pgroup=$GROUP -Pversion=$VERSION
+  - ./gradlew :library:publishToMavenLocal --stacktrace -Pgroup=$GROUP -Pversion=$VERSION
