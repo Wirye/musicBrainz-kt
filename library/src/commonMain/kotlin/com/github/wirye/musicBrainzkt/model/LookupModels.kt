@@ -73,6 +73,7 @@ enum class ReleaseGroupInclude(val value: String) {
 
     /** Работает только вместе с [RELEASES] */
     DISC_IDS("discids"),
+    ALIASES("aliases"),
     ANNOTATION("annotation"),
     TAGS("tags"),
     RATINGS("ratings"),
@@ -90,6 +91,7 @@ enum class RecordingInclude(val value: String) {
 
     /** Работает только вместе с [RELEASES] */
     DISC_IDS("discids"),
+    ALIASES("aliases"),
     ANNOTATION("annotation"),
     TAGS("tags"),
     RATINGS("ratings"),

@@ -17,7 +17,7 @@ kotlin {
     jvm()
 
     androidLibrary {
-        namespace = "com.github.wirye.anilibriakt"
+        namespace = "com.github.wirye.musicBrainzkt"
         compileSdk = 35
         minSdk = 24
 

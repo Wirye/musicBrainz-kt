@@ -12,12 +12,15 @@ import com.github.wirye.musicBrainzkt.model.ReleaseGroupInclude
 import com.github.wirye.musicBrainzkt.model.ReleaseInclude
 import com.github.wirye.musicBrainzkt.model.SeriesInclude
 import com.github.wirye.musicBrainzkt.model.WorkInclude
+import com.github.wirye.musicBrainzkt.model.artistNames
+import com.github.wirye.musicBrainzkt.model.coverArtUrl
+import com.github.wirye.musicBrainzkt.model.extractDeezerArtistId
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
 class RealApiIntegrationTest {
-    private val client = MusicBrainzClient()
+    private val client = MusicBrainzClient("MusicBrainzKtLibary/1.1.4 ( https://github.com/Wirye/musicBrainz-kt )")
 
     @Test
     fun `area search test`(): Unit = runTest {
@@ -159,7 +162,12 @@ class RealApiIntegrationTest {
         )
 
         println(">>> Result isSuccess: ${result.isSuccess}")
-        println(">>> Result: $result")
+        println(">>> Result:  ${
+            if (result.getOrNull() != null) {
+                result.getOrNull()!!.artistCredit?.artistNames
+            } else {
+            }
+        }  $result")
         println(">>> Exception type: ${result.exceptionOrNull()?.javaClass?.simpleName}")
         println(">>> Exception message: ${result.exceptionOrNull()?.message}")
 
@@ -173,7 +181,12 @@ class RealApiIntegrationTest {
             include = ReleaseInclude.entries.toSet()
         )
 
-        println(">>> Result isSuccess: ${result.isSuccess}")
+        println(">>> Result isSuccess: ${
+            if (result.getOrNull() != null) {
+                result.getOrNull()!!.coverArtUrl
+            } else {
+            }
+        }  ${result.isSuccess}")
         println(">>> Result: $result")
         println(">>> Exception type: ${result.exceptionOrNull()?.javaClass?.simpleName}")
         println(">>> Exception message: ${result.exceptionOrNull()?.message}")
@@ -204,7 +217,12 @@ class RealApiIntegrationTest {
         )
 
         println(">>> Result isSuccess: ${result.isSuccess}")
-        println(">>> Result: $result")
+        println(">>> Result: ${
+            if (result.getOrNull() != null) {
+                extractDeezerArtistId(result.getOrNull()!!.relations)
+            } else {
+            }
+        } $result")
         println(">>> Exception type: ${result.exceptionOrNull()?.javaClass?.simpleName}")
         println(">>> Exception message: ${result.exceptionOrNull()?.message}")
 
@@ -714,6 +732,33 @@ class RealApiIntegrationTest {
         println(">>> Result isSuccess: ${result.isSuccess}")
         println(">>> Result: $result")
         println(">>> Exception type: ${result.exceptionOrNull()?.javaClass?.simpleName}")
+        println(">>> Exception message: ${result.exceptionOrNull()?.message}")
+
+        assertTrue(result.isSuccess)
+    }
+
+    @Test
+    fun `get artist art by id test`(): Unit = runTest {
+        val result = client.art.getArtistAvatar(artistName = "Natori", deezerId = "59871352")
+
+        println(">>> Result isSuccess: ${result.isSuccess}")
+        println(">>> Result: $result")
+        println(">>> Exception type: ${result.exceptionOrNull()?.javaClass?.simpleName}")
+        println(">>> Exception message: ${result.exceptionOrNull()?.message}")
+
+        assertTrue(result.isSuccess)
+    }
+
+    @Test
+    fun `recordings of artist with url relations test`(): Unit = runTest {
+        val result = client.browse.getRecordingsByArtist(
+            artistMbid = "cad9e169-893d-4432-a23f-3aa16beb9f0e",
+            limit = 100,
+            relations = setOf(RelationInclude.URL_RELS)
+        )
+
+        println(">>> Result isSuccess: ${result.isSuccess}")
+        println(">>> With links: ${result.getOrNull()?.items?.count { !it.relations.isNullOrEmpty() }}")
         println(">>> Exception message: ${result.exceptionOrNull()?.message}")
 
         assertTrue(result.isSuccess)

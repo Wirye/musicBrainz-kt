@@ -264,10 +264,15 @@ class SearchApi(
         }
     }
 
+    /**
+     * @param artist имя, как оно указано на записи; алиасы поиск MusicBrainz здесь не учитывает
+     * @param artistMbid точный исполнитель, надёжнее имени
+     */
     suspend fun searchRecordings(
         title: String,
         artist: String? = null,
         limit: Int? = null,
+        artistMbid: String? = null,
     ): Result<SearchResult<Recording>> = runCatching {
         MusicBrainzRateLimiter.acquire()
 
@@ -275,6 +280,9 @@ class SearchApi(
             append("recording:\"${title.escapeLucene()}\"")
             if (!artist.isNullOrBlank()) {
                 append(" AND artist:\"${artist.escapeLucene()}\"")
+            }
+            if (!artistMbid.isNullOrBlank()) {
+                append(" AND arid:$artistMbid")
             }
         }
 
@@ -293,6 +301,31 @@ class SearchApi(
 
             HttpStatusCode.BadRequest -> throw MusicBrainzException.ValidationErrorException(result.bodyAsText())
             HttpStatusCode.ServiceUnavailable -> throw MusicBrainzException.ServerErrorException(result.status.value)
+            else -> throw MusicBrainzException.ServerErrorException(result.status.value)
+        }
+    }
+
+    /** Поиск по готовому запросу Lucene, например `recording:(usseewa) OR artist:(ado)`. */
+    suspend fun searchRecordingsByQuery(
+        query: String,
+        limit: Int? = null,
+    ): Result<SearchResult<Recording>> = runCatching {
+        MusicBrainzRateLimiter.acquire()
+
+        val result =
+            httpClient.get("https://musicbrainz.org/ws/2/recording") {
+                parameter("query", query)
+                parameter("fmt", "json")
+                limit?.let { parameter("limit", it) }
+            }
+
+        when (result.status) {
+            HttpStatusCode.OK -> {
+                val response = result.body<RecordingsSearchResponse>()
+                SearchResult(response.count, response.offset, response.recordings)
+            }
+
+            HttpStatusCode.BadRequest -> throw MusicBrainzException.ValidationErrorException(result.bodyAsText())
             else -> throw MusicBrainzException.ServerErrorException(result.status.value)
         }
     }

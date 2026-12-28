@@ -17,6 +17,7 @@ import com.github.wirye.musicBrainzkt.model.PlaceInclude
 import com.github.wirye.musicBrainzkt.model.Recording
 import com.github.wirye.musicBrainzkt.model.RecordingBrowseResponse
 import com.github.wirye.musicBrainzkt.model.RecordingInclude
+import com.github.wirye.musicBrainzkt.model.RelationInclude
 import com.github.wirye.musicBrainzkt.model.Release
 import com.github.wirye.musicBrainzkt.model.ReleaseBrowseResponse
 import com.github.wirye.musicBrainzkt.model.ReleaseGroup
@@ -154,11 +155,16 @@ class BrowseApi(
         }
     }
 
+    /**
+     * @param relations связи записей, например [RelationInclude.URL_RELS]: ссылки до 100 записей придут одним
+     * запросом, без отдельного lookup на каждую
+     */
     suspend fun getRecordingsByArtist(
         artistMbid: String,
         include: Set<RecordingInclude> = emptySet(),
         limit: Int? = null,
         offset: Int? = null,
+        relations: Set<RelationInclude> = emptySet(),
     ): Result<SearchResult<Recording>> = runCatching {
         require(limit == null || limit in 1..100) { "limit должен быть от 1 до 100" }
         require(offset == null || offset >= 0) { "offset не может быть отрицательным" }
@@ -167,7 +173,7 @@ class BrowseApi(
             include.filter { it != RecordingInclude.RELEASES && it != RecordingInclude.RELEASE_GROUPS && it != RecordingInclude.MEDIA && it != RecordingInclude.DISC_IDS && it != RecordingInclude.ISRCS }
 
         MusicBrainzRateLimiter.acquire()
-        val inc = include.joinToString(" ") { it.value }
+        val inc = (include.map { it.value } + relations.map { it.value }).joinToString(" ")
 
         val result =
             httpClient.get("https://musicbrainz.org/ws/2/recording") {
